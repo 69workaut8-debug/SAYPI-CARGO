@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="ky" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAYPI CARGO — СНГ боюнча логистикалык чечимдер</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="antialiased flex flex-col min-h-screen selection:bg-gold-500 selection:text-obsidian-950">
+
+    <!-- ==================== TOP NAVIGATION BAR ==================== -->
+    <header class="sticky top-0 z-50 bg-obsidian-900/90 backdrop-blur-md border-b border-white/[0.08]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                
+                <!-- Left: Custom Geometric Gold/White Emblem + SAYPI KARGO -->
+                <a href="#" onclick="switchView('home'); return false;" class="flex items-center gap-3 group">
+                    <div class="w-10 h-10 rounded-xl bg-obsidian-800 border border-white/10 flex items-center justify-center group-hover:border-gold-500/50 transition">
+                        <!-- Geometric F/S Speed Wing Emblem matching Truxon reference -->
+                        <svg class="w-6 h-6" viewBox="0 0 32 32" fill="none">
+                            <path d="M5 7H27L23 12H9L5 7Z" fill="#E5A93B"/>
+                            <path d="M9 15H24L20.5 19.5H12.5L9 15Z" fill="#FFFFFF"/>
+                            <path d="M13 22.5H20L16.5 27L13 22.5Z" fill="#E5A93B"/>
+                        </svg>
+                    </div>
+                    <div class="leading-none">
+                        <span class="text-lg sm:text-xl font-extrabold tracking-wider text-white block">SAYPI <span class="text-gold-500">CARGO</span></span>
+                        <span class="text-[10px] tracking-[0.2em] text-zinc-400 uppercase font-semibold block mt-0.5">LOGISTICS</span>
+                    </div>
+                </a>
+
+                <!-- Center: Pill-Shaped Navigation Links -->
+                <nav class="hidden md:flex items-center gap-1.5 bg-obsidian-800/80 p-1.5 rounded-full border border-white/[0.07]">
+                    <button onclick="switchView('home')" id="nav-home" class="nav-pill px-5 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all bg-gold-500 text-obsidian-950 shadow-sm">
+                        <span data-i18n="nav_home">Башкы бет</span>
+                    </button>
+                    <button onclick="switchView('orders')" id="nav-orders" class="nav-pill px-5 py-2 rounded-full text-xs sm:text-sm font-semibold text-zinc-300 hover:text-white transition-all flex items-center gap-2">
+                        <span data-i18n="nav_orders">Заказдар</span>
+                        <span id="nav-order-count" class="px-1.5 py-0.5 text-[11px] font-extrabold rounded-full bg-white/10 text-gold-500">2</span>
+                    </button>
+                    <button onclick="switchView('help')" id="nav-help" class="nav-pill px-5 py-2 rounded-full text-xs sm:text-sm font-semibold text-zinc-300 hover:text-white transition-all">
+                        <span data-i18n="nav_help">Жардам берүү</span>
+                    </button>
+                </nav>
+
+                <!-- Right: Quick Quote CTA + Top-Right Language Switcher (КЫР | РУС) -->
+                <div class="flex items-center gap-2.5 sm:gap-3">
+                    <button onclick="goToCalculator()" class="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-white/15 hover:border-gold-500 text-xs font-semibold text-white hover:text-gold-500 transition">
+                        <span data-i18n="nav_quote">Баа эсептөө</span>
+                    </button>
+
+                    <!-- Language Toggle Switcher (Top Right) -->
+                    <div class="flex items-center bg-obsidian-800 border border-white/10 rounded-xl p-1" role="group" aria-label="Language Switcher">
+                        <button onclick="setLanguage('ky')" id="btn-lang-ky" class="px-2.5 py-1.5 rounded-lg text-xs font-extrabold transition-all bg-gold-500 text-obsidian-950">
+                            КЫР
+                        </button>
+                        <button onclick="setLanguage('ru')" id="btn-lang-ru" class="px-2.5 py-1.5 rounded-lg text-xs font-extrabold transition-all text-zinc-400 hover:text-white">
+                            РУС
+                        </button>
+                    </div>
+
+                    <!-- Mobile Menu Button -->
+                    <button onclick="toggleMobileNav()" class="md:hidden p-2 rounded-xl bg-obsidian-800 border border-white/10 text-zinc-200 hover:text-gold-500">
+                        <i data-lucide="menu" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Navigation Drawer -->
+        <div id="mobile-nav" class="hidden md:hidden bg-obsidian-850 border-t border-white/10 px-4 py-3 space-y-1.5">
+            <button onclick="switchView('home'); toggleMobileNav();" id="m-nav-home" class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-bold bg-gold-500 text-obsidian-950 flex items-center justify-between">
+                <span data-i18n="nav_home">Башкы бет</span>
+                <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+            </button>
+            <button onclick="switchView('orders'); toggleMobileNav();" id="m-nav-orders" class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-zinc-300 hover:bg-white/5 flex items-center justify-between">
+                <span data-i18n="nav_orders">Заказдар</span>
+                <span id="m-nav-order-count" class="px-2 py-0.5 text-xs font-bold rounded-full bg-gold-500/20 text-gold-500">2</span>
+            </button>
+            <button onclick="switchView('help'); toggleMobileNav();" id="m-nav-help" class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-zinc-300 hover:bg-white/5 flex items-center justify-between">
+                <span data-i18n="nav_help">Жардам берүү</span>
+                <i data-lucide="help-circle" class="w-4 h-4 text-zinc-500"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- ==================== VIEW 1: HOME PAGE (БАШКЫ БЕТ) ==================== -->
+    <div id="view-home" class="view-section">
+
+        <!-- SECTION 1: HERO SECTION (DARK OBSIDIAN + DRAMATIC HIGHWAY SEMI-TRUCK + GLASS STAT CARDS) -->
+        <section class="relative min-h-[640px] lg:min-h-[700px] flex items-center overflow-hidden bg-obsidian-950 border-b border-white/[0.06]">
+            <!-- Full-bleed Moody Highway Semi-Truck Image -->
+            <img src="https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?auto=format&fit=crop&w=2000&q=85"
+                 onerror="this.src='https://placehold.co/1920x1080/0B0B0D/E5A93B?text=SAYPI+KARGO'"
+                 alt="SAYPI KARGO Heavy Freight Truck"
+                 class="absolute inset-0 w-full h-full object-cover object-center opacity-55 scale-105">
+            
+            <!-- Multi-layered Dark Gradient Overlay for Crisp Typography (matching reference) -->
+            <div class="absolute inset-0 bg-gradient-to-r from-[#0B0B0D] via-[#0B0B0D]/85 to-transparent"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-[#0B0B0D] via-transparent to-[#0B0B0D]/60"></div>
+
+            <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24 w-full">
+                <div class="max-w-2xl space-y-6">
+                    <!-- Gold Vertical Bar + Eyebrow -->
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-0.5 h-4 bg-gold-500 inline-block"></span>
+                        <span class="text-xs sm:text-sm font-medium text-zinc-300 tracking-wide" data-i18n="hero_eyebrow">
+                            СНГ боюнча логистикалык чечимдер
+                        </span>
+                    </div>
+
+                    <!-- Bold Uppercase Display Headline matching Reference -->
+                    <h1 class="text-3xl sm:text-5xl lg:text-[54px] font-extrabold uppercase tracking-tight leading-[1.08] text-white">
+                        <span data-i18n="hero_title_white">ЖҮКТӨН ДА КӨПТҮ ЖЕТКИРЕБИЗ.</span>
+                        <span class="text-gold-500 inline-flex items-center flex-wrap gap-3 mt-1">
+                            <span data-i18n="hero_title_gold">ИШЕНИМДИ ЖЕТКИРЕБИЗ.</span>
+                            <button onclick="goToCalculator()" title="Эсептөө" class="w-9 h-9 sm:w-11 sm:h-11 rounded-full border border-white/30 hover:border-gold-500 hover:bg-gold-500 hover:text-obsidian-950 text-white inline-flex items-center justify-center transition">
+                                <i data-lucide="arrow-up-right" class="w-5 h-5"></i>
+                            </button>
+                        </span>
+                    </h1>
+
+                    <!-- Hero Subtext -->
+                    <p class="text-zinc-300 text-sm sm:text-base max-w-lg leading-relaxed" data-i18n="hero_subtext">
+                        Коопсуз айдоо. Акылдуу логистика. СНГ өлкөлөрүнүн бардык шаарларына жана аймактарына тез жана ишенимдүү жүк жеткирүү.
+                    </p>
+
+                    <!-- Two Dark Frosted Glass Stat Cards (Matching Reference Left Bottom) -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 max-w-lg">
+                        <!-- Stat Box 1: CIS Coverage -->
+                        <div class="glass-dark rounded-2xl p-5 hover:border-gold-500/40 transition">
+                            <div class="w-9 h-9 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-white mb-4">
+                                <i data-lucide="globe" class="w-4 h-4 text-gold-500"></i>
+                            </div>
+                            <h3 class="text-sm font-bold text-white" data-i18n="stat1_title">СНГ боюнча камтуу</h3>
+                            <p class="text-xs text-zinc-400 mt-1 leading-relaxed" data-i18n="stat1_desc">Бардык шаарларга жана аймактарга жеткирүү</p>
+                        </div>
+
+                        <!-- Stat Box 2: 99.6% On-Time Delivery -->
+                        <div class="glass-dark rounded-2xl p-5 hover:border-gold-500/40 transition">
+                            <div class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight mb-2">99.6%</div>
+                            <h3 class="text-sm font-bold text-white" data-i18n="stat2_title">Өз убагында жеткирүү</h3>
+                            <p class="text-xs text-zinc-400 mt-1 leading-relaxed" data-i18n="stat2_desc">Сиз ишене ала турган тактык</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bottom Right Social / Quick Contact Badges matching Reference -->
+                <div class="mt-10 lg:mt-0 lg:absolute lg:bottom-8 lg:right-8 flex items-center gap-2.5">
+                    <a href="tel:+996552151029" class="w-9 h-9 rounded-full glass-dark flex items-center justify-center text-zinc-300 hover:text-gold-500 hover:border-gold-500/50 transition" title="+996 552 151 029">
+                        <i data-lucide="phone" class="w-4 h-4"></i>
+                    </a>
+                    <a href="mailto:69workaut8@gmail.com" class="w-9 h-9 rounded-full glass-dark flex items-center justify-center text-zinc-300 hover:text-gold-500 hover:border-gold-500/50 transition" title="69workaut8@gmail.com">
+                        <i data-lucide="mail" class="w-4 h-4"></i>
+                    </a>
+                    <button onclick="goToCalculator()" class="px-4 h-9 rounded-full glass-dark flex items-center gap-2 text-xs font-bold text-gold-500 hover:bg-gold-500 hover:text-obsidian-950 transition">
+                        <span data-i18n="hero_quick_calc">Жүк эсептөө</span>
+                        <i data-lucide="arrow-down" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: INTERACTIVE CIS ROUTE & FLEET CALCULATOR + ORDER BOOKING BLOCK -->
+        <section id="calculator-section" class="py-16 lg:py-24 bg-obsidian-900 border-b border-white/[0.06]">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                
+                <!-- Section Header -->
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+                    <div>
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="px-3 py-1 rounded-full bg-gold-500 text-obsidian-950 text-[11px] font-extrabold uppercase tracking-wider" data-i18n="calc_pill">
+                                Онлайн Эсептегич
+                            </span>
+                        </div>
+                        <h2 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight" data-i18n="calc_title">
+                            СНГ боюнча багытты жана унааны тандаңыз
+                        </h2>
+                    </div>
+                    <p class="text-xs sm:text-sm text-zinc-400 max-w-md" data-i18n="calc_subtitle">
+                        Багытты жана жеткирүү түрүн тандагандан кийин так баасы жана жеткирүү убактысы автоматтык түрдө чыгат.
+                    </p>
+                </div>
+
+                <!-- Main Obsidian Calculator Container -->
+                <div class="bg-obsidian-800 rounded-3xl border border-white/[0.08] p-6 sm:p-8 lg:p-10 shadow-2xl">
+                    
+                    <!-- STEP 1: ORIGIN & DESTINATION (CIS CITIES + CUSTOM LOCATION) -->
+                    <div class="mb-10">
+                        <div class="flex items-center gap-3 mb-5">
+                            <span class="w-7 h-7 rounded-full bg-gold-500 text-obsidian-950 font-extrabold text-xs flex items-center justify-center">01</span>
+                            <h3 class="text-base sm:text-lg font-bold text-white" data-i18n="step1_heading">Багытты тандаңыз (СНГ боюнча бардык шаарлар жана жерлер)</h3>
+                        </div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-11 gap-4 items-start">
+                            <!-- Origin Selection -->
+                            <div class="lg:col-span-5 space-y-2.5">
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-400" data-i18n="label_origin">Кайдан (Жөнөтүү жери)</label>
+                                <div class="relative">
+                                    <i data-lucide="map-pin" class="w-4 h-4 text-gold-500 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                                    <select id="select-origin" onchange="handleCityChange('origin')" class="w-full bg-obsidian-900 border border-white/15 focus:border-gold-500 rounded-xl pl-11 pr-4 py-3.5 text-sm font-medium text-white outline-none transition">
+                                        <!-- Populated dynamically via JS -->
+                                    </select>
+                                </div>
+                                <!-- Custom City Input for Origin -->
+                                <input type="text" id="custom-origin" oninput="recalculate()" class="hidden w-full bg-obsidian-900 border border-gold-500/50 rounded-xl px-4 py-3 text-sm text-white placeholder-zinc-500 outline-none" placeholder="Шаардын же айылдын атын жазыңыз...">
+                            </div>
+
+                            <!-- Swap Route Button -->
+                            <div class="lg:col-span-1 flex justify-center lg:pt-7">
+                                <button type="button" onclick="swapRoutes()" title="Алмаштыруу" class="w-11 h-11 rounded-xl bg-obsidian-900 border border-white/15 hover:border-gold-500 text-zinc-300 hover:text-gold-500 flex items-center justify-center transition active:scale-95">
+                                    <i data-lucide="arrow-left-right" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+
+                            <!-- Destination Selection -->
+                            <div class="lg:col-span-5 space-y-2.5">
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-400" data-i18n="label_destination">Кайда (Жеткирүү жери)</label>
+                                <div class="relative">
+                                    <i data-lucide="navigation" class="w-4 h-4 text-gold-500 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                                    <select id="select-destination" onchange="handleCityChange('destination')" class="w-full bg-obsidian-900 border border-white/15 focus:border-gold-500 rounded-xl pl-11 pr-4 py-3.5 text-sm font-medium text-white outline-none transition">
+                                        <!-- Populated dynamically via JS -->
+                                    </select>
+                                </div>
+                                <!-- Custom City Input for Destination -->
+                                <input type="text" id="custom-destination" oninput="recalculate()" class="hidden w-full bg-obsidian-900 border border-gold-500/50 rounded-xl px-4 py-3 text-sm text-white placeholder-zinc-500 outline-none" placeholder="Шаардын же айылдын атын жазыңыз...">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- STEP 2: TRANSPORT TYPE SELECTION (4 REQUIRED VEHICLES) -->
+                    <div class="mb-8">
+                        <div class="flex items-center gap-3 mb-5">
+                            <span class="w-7 h-7 rounded-full bg-gold-500 text-obsidian-950 font-extrabold text-xs flex items-center justify-center">02</span>
+                            <h3 class="text-base sm:text-lg font-bold text-white" data-i18n="step2_heading">Жеткирүүнүн түрүн тандаңыз</h3>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                            <!-- 1. Фура (20 тоннага чейин) -->
+                            <div onclick="selectFleet('fura')" id="fleet-fura" class="fleet-card cursor-pointer rounded-2xl bg-obsidian-900 p-5 flex flex-col justify-between">
+                                <div>
+                                    <div class="flex items-center justify-between mb-4">
+                                        <span class="px-2.5 py-1 rounded-full bg-gold-500/15 text-gold-500 text-[11px] font-bold" data-i18n="fleet_fura_cap">20 тоннага чейин</span>
+                                        <div class="w-9 h-9 rounded-xl bg-white/5 flex items-center justify-center text-gold-500">
+                                            <!-- Euro-truck SVG icon -->
+                                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                <path d="M1 3h15v13H1z"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>
+                                            </svg>
+                                        </div>
+                                    </div>
+                                    <h4 class="text-base font-bold text-white" data-i18n="fleet_fura_title">Фура (Еврофура)</h4>
+                                    <p class="text-xs text-zinc-400 mt-1.5 leading-relaxed" data-i18n="fleet_fura_desc">82–96 м³ көлөм. Ири коммерциялык жүктөр, паллеттер жана курулуш материалдары үчүн.</p>
+                                </div>
+                                <div class="mt-5 pt-3 border-t border-white/[0.07] flex items-center justify-between text-xs">
+                                    <span class="text-zinc-500">82–96 м³</span>
+                                    <span class="font-bold text-gold-500 fleet-status-label" data-i18n="choose_btn">Тандоо +</span>
+                                </div>
+                            </div>
+
+                            <!-- 2. Грузовик / Газель (1.5 – 5 тоннага чейин) -->
+                            <div onclick="selectFleet('gazelle')" id="fleet-gazelle" class="fleet-card cursor-pointer rounded-2xl bg-obsidian-900 p-5 flex flex-col justify-between">
+                                <div>
+                                    <div class="flex items-center justify-between mb-4">
+                                        <span class="px-2.5 py-1 rounded-full bg-gold-500/15 text-gold-500 text-[11px] font-bold" data-i18n="fleet_gazelle_cap">1.5 – 5 тоннага чейин</span>
+                                        <div class="w-9 h-9 rounded-xl bg-white/5 flex items-center justify-center text-gold-500">
+                                            <i data-lucide="truck" class="w-5 h-5"></i>
+                                        </div>
+                                    </div>
+                                    <h4 class="text-base font-bold text-white" data-i18n="fleet_gazelle_title">Грузовик (Газель)</h4>
+                                    <p class="text-xs text-zinc-400 mt-1.5 leading-relaxed" data-i18n="fleet_gazelle_desc">Үй көчүрүү, эмеректер, тиричилик техникасы жана орто көлөмдөгү товарлар үчүн.</p>
+                                </div>
+                                <div class="mt-5 pt-3 border-t border-white/[0.07] flex items-center justify-between text-xs">
+                                    <span class="text-zinc-500">16–24 м³</span>
+                                    <span class="font-bold text-gold-500 fleet-status-label" data-i18n="choose_btn">Тандоо +</span>
+                                </div>
+                            </div>
+
+                            <!-- 3. Фургон (3 – 10 тоннага чейин, изотерм/тент) -->
+                            <div onclick="selectFleet('furgon')" id="fleet-furgon" class="fleet-card cursor-pointer rounded-2xl bg-obsidian-900 p-5 flex flex-col justify-between">
+                                <div>
+                                    <div class="flex items-center justify-between mb-4">
+                                        <span class="px-2.5 py-1 rounded-full bg-gold-500/15 text-gold-500 text-[11px] font-bold" data-i18n="fleet_furgon_cap">3 – 10 тоннага чейин</span>
+                                        <div class="w-9 h-9 rounded-xl bg-white/5 flex items-center justify-center text-gold-500">
+                                            <i data-lucide="container" class="w-5 h-5"></i>
+                                        </div>
+                                    </div>
+                                    <h4 class="text-base font-bold text-white" data-i18n="fleet_furgon_title">Фургон (Изотерм/Тент)</h4>
+                                    <p class="text-xs text-zinc-400 mt-1.5 leading-relaxed" data-i18n="fleet_furgon_desc">Азык-түлүк, мөмө-жемиш, кийим-кече жана температуралык режимдеги жүктөр үчүн.</p>
+                                </div>
+                                <div class="mt-5 pt-3 border-t border-white/[0.07] flex items-center justify-between text-xs">
+                                    <span class="text-zinc-500">25–45 м³</span>
+                                    <span class="font-bold text-gold-500 fleet-status-label" data-i18n="choose_btn">Тандоо +</span>
+                                </div>
+                            </div>
+
+                            <!-- 4. Компактный фургон (1 тоннага чейин) -->
+                            <div onclick="selectFleet('compact')" id="fleet-compact" class="fleet-card cursor-pointer rounded-2xl bg-obsidian-900 p-5 flex flex-col justify-between">
+                                <div>
+                                    <div class="flex items-center justify-between mb-4">
+                                        <span class="px-2.5 py-1 rounded-full bg-gold-500/15 text-gold-500 text-[11px] font-bold" data-i18n="fleet_compact_cap">1 тоннага чейин</span>
+                                        <div class="w-9 h-9 rounded-xl bg-white/5 flex items-center justify-center text-gold-500">
+                                            <i data-lucide="car-front" class="w-5 h-5"></i>
+                                        </div>
+                                    </div>
+                                    <h4 class="text-base font-bold text-white" data-i18n="fleet_compact_title">Компактный фургон</h4>
+                                    <p class="text-xs text-zinc-400 mt-1.5 leading-relaxed" data-i18n="fleet_compact_desc">Шаар ичи жана экспресс посылкалар, жеке буюмдар үчүн эң ыкчам жана үнөмдүү унаа.</p>
+                                </div>
+                                <div class="mt-5 pt-3 border-t border-white/[0.07] flex items-center justify-between text-xs">
+                                    <span class="text-zinc-500">4–8 м³</span>
+                                    <span class="font-bold text-gold-500 fleet-status-label" data-i18n="choose_btn">Тандоо +</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- STEP 3 & 4: DYNAMIC CALCULATION RESULT + ORDER CONFIRMATION BLOCK -->
+                    <div id="booking-panel" class="hidden pt-8 border-t border-white/10">
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+                            
+                            <!-- Left 5 Cols: Calculated Price & Delivery Time Card -->
+                            <div class="lg:col-span-5 ribbed-surface rounded-2xl border border-gold-500/30 p-6 sm:p-8 flex flex-col justify-between">
+                                <div>
+                                    <div class="flex items-center justify-between mb-6">
+                                        <span class="px-3 py-1 rounded-full bg-gold-500 text-obsidian-950 text-xs font-extrabold uppercase" data-i18n="calc_result_badge">Эсептөө натыйжасы</span>
+                                        <span id="calc-distance-tag" class="text-xs font-semibold text-zinc-400">~3 820 км</span>
+                                    </div>
+
+                                    <!-- Selected Route Display -->
+                                    <div class="bg-obsidian-950/80 rounded-xl p-4 border border-white/[0.06] mb-5">
+                                        <p class="text-[11px] uppercase tracking-wider text-zinc-500 mb-1" data-i18n="res_route">Багыт:</p>
+                                        <div class="flex items-center gap-2 text-sm sm:text-base font-bold text-white flex-wrap">
+                                            <span id="display-origin">Ноокат</span>
+                                            <i data-lucide="arrow-right" class="w-4 h-4 text-gold-500 shrink-0"></i>
+                                            <span id="display-destination">Москва</span>
+                                        </div>
+                                        <p id="display-fleet" class="text-xs text-gold-500 font-semibold mt-1.5">Фура (Еврофура)</p>
+                                    </div>
+
+                                    <!-- Price & Transit Time Grid -->
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                                        <div class="bg-obsidian-950/80 rounded-xl p-4 border border-white/[0.06]">
+                                            <span class="text-xs text-zinc-400 flex items-center gap-1.5 mb-1">
+                                                <i data-lucide="wallet" class="w-3.5 h-3.5 text-gold-500"></i>
+                                                <span data-i18n="res_price">Жеткирүү баасы:</span>
+                                            </span>
+                                            <div id="display-price-kgs" class="text-xl sm:text-2xl font-extrabold text-gold-500">175 400 сом</div>
+                                            <div id="display-price-usd" class="text-xs text-zinc-400 mt-0.5">≈ $2 010 • 184 200 ₽</div>
+                                        </div>
+
+                                        <div class="bg-obsidian-950/80 rounded-xl p-4 border border-white/[0.06]">
+                                            <span class="text-xs text-zinc-400 flex items-center gap-1.5 mb-1">
+                                                <i data-lucide="clock" class="w-3.5 h-3.5 text-gold-500"></i>
+                                                <span data-i18n="res_time">Жеткирүү убактысы:</span>
+                                            </span>
+                                            <div id="display-time" class="text-xl sm:text-2xl font-extrabold text-white">5–7 күн</div>
+                                            <div class="text-xs text-zinc-400 mt-0.5" data-i18n="res_door">Эшиктен эшикке чейин</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <p class="text-[11px] text-zinc-500 mt-6 leading-relaxed" data-i18n="res_disclaimer">
+                                    * Баага күйүүчү май, айдоочунун кызматы жана бажы документтерин коштоо кирет.
+                                </p>
+                            </div>
+
+                            <!-- Right 7 Cols: Order Booking Form ("Заказ кылуу") -->
+                            <div class="lg:col-span-7 bg-obsidian-900 rounded-2xl border border-white/[0.08] p-6 sm:p-8">
+                                <div class="flex items-center gap-3 mb-2">
+                                    <span class="w-7 h-7 rounded-full bg-gold-500 text-obsidian-950 font-extrabold text-xs flex items-center justify-center">03</span>
+                                    <h3 class="text-lg sm:text-xl font-extrabold text-white" data-i18n="order_block_title">Заказ кылуу</h3>
+                                </div>
+                                <p class="text-xs sm:text-sm text-zinc-400 mb-6" data-i18n="order_block_sub">
+                                    Маалыматтарыңызды калтырыңыз жана заказды тастыктаңыз. Диспетчер сиз менен тез арада байланышат.
+                                </p>
+
+                                <form id="order-form" onsubmit="handleOrderSubmit(event)" class="space-y-4">
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                        <!-- Customer Name -->
+                                        <div>
+                                            <label class="block text-xs font-semibold text-zinc-300 mb-1.5" data-i18n="input_name_label">Заказ берүүчүнүн аты-жөнү *</label>
+                                            <div class="relative">
+                                                <i data-lucide="user" class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                                                <input type="text" id="cust-name" required class="w-full bg-obsidian-800 border border-white/15 focus:border-gold-500 rounded-xl pl-10 pr-4 py-3 text-sm text-white placeholder-zinc-500 outline-none transition" placeholder="Аты-жөнүңүз">
+                                            </div>
+                                        </div>
+
+                                        <!-- Customer Phone -->
+                                        <div>
+                                            <label class="block text-xs font-semibold text-zinc-300 mb-1.5" data-i18n="input_phone_label">Телефон номери *</label>
+                                            <div class="relative">
+                                                <i data-lucide="phone" class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                                                <input type="tel" id="cust-phone" required class="w-full bg-obsidian-800 border border-white/15 focus:border-gold-500 rounded-xl pl-10 pr-4 py-3 text-sm text-white placeholder-zinc-500 outline-none transition" placeholder="+996 (___) __-__-__">
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                        <!-- Customer Email -->
+                                        <div>
+                                            <label class="block text-xs font-semibold text-zinc-300 mb-1.5" data-i18n="input_email_label">Электрондук почтасы *</label>
+                                            <div class="relative">
+                                                <i data-lucide="mail" class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                                                <input type="email" id="cust-email" required class="w-full bg-obsidian-800 border border-white/15 focus:border-gold-500 rounded-xl pl-10 pr-4 py-3 text-sm text-white placeholder-zinc-500 outline-none transition" placeholder="example@gmail.com">
+                                            </div>
+                                        </div>
+
+                                        <!-- Cargo Description (Optional) -->
+                                        <div>
+                                            <label class="block text-xs font-semibold text-zinc-300 mb-1.5" data-i18n="input_cargo_label">Жүк тууралуу кыскача маалымат</label>
+                                            <div class="relative">
+                                                <i data-lucide="package" class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                                                <input type="text" id="cust-cargo" class="w-full bg-obsidian-800 border border-white/15 focus:border-gold-500 rounded-xl pl-10 pr-4 py-3 text-sm text-white placeholder-zinc-500 outline-none transition" placeholder="Мисалы: 2 тонна курулуш материалы">
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="pt-2">
+                                        <button type="submit" class="w-full py-3.5 px-6 rounded-xl bg-gold-500 hover:bg-gold-400 text-obsidian-950 font-extrabold text-sm sm:text-base shadow-lg shadow-gold-500/20 transition flex items-center justify-center gap-2 cursor-pointer">
+                                            <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                                            <span data-i18n="btn_confirm">Заказды тастыктоо</span>
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Initial Prompt before selecting a vehicle -->
+                    <div id="booking-placeholder" class="text-center py-6 rounded-2xl bg-obsidian-900/60 border border-dashed border-white/10">
+                        <p class="text-xs sm:text-sm text-zinc-400 flex items-center justify-center gap-2">
+                            <i data-lucide="sparkles" class="w-4 h-4 text-gold-500"></i>
+                            <span data-i18n="calc_hint">Баасын жана жеткирүү убактысын көрүү үчүн жогорудан унаанын түрүн тандаңыз.</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: "OUR MISSION" & 3-CARD VISUAL SHOWCASE (MATCHING MIDDLE SECTION OF REFERENCE IMAGE) -->
+        <section class="py-20 lg:py-24 bg-obsidian-900">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                
+                <!-- Centered Eyebrow & Headline with Gold Rectangular Badge -->
+                <div class="text-center max-w-2xl mx-auto mb-14">
+                    <span class="text-xs font-bold uppercase tracking-[0.2em] text-gold-500 block mb-3" data-i18n="mission_eyebrow">
+                        БИЗДИН МИССИЯ
+                    </span>
+                    <h2 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold uppercase tracking-tight text-white leading-tight">
+                        <span data-i18n="mission_line1">КЕЛЕЧЕКТИ</span>
+                        <span class="inline-block bg-gold-500 text-obsidian-950 px-3.5 py-0.5 rounded-lg mx-1" data-i18n="mission_badge">БИРГЕ</span>
+                        <span class="block mt-1.5" data-i18n="mission_line2">АЛДЫГА ЖЫЛДЫРАБЫЗ</span>
+                    </h2>
+                </div>
+
+                <!-- 3-Column Dark Showcase Grid matching Reference -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    
+                    <!-- Card 1: Night Highway Truck Photo + Plus Sign & Caption -->
+                    <div class="rounded-3xl bg-obsidian-800 border border-white/[0.08] p-4 flex flex-col justify-between group hover:border-gold-500/40 transition">
+                        <div class="relative h-56 rounded-2xl overflow-hidden mb-5">
+                            <img src="https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=900&q=80"
+                                 onerror="this.src='https://placehold.co/600x400/141417/E5A93B?text=SAYPI+FLEET'"
+                                 alt="Night Freight Logistics"
+                                 class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                            <div class="absolute inset-0 bg-gradient-to-t from-obsidian-900/70 to-transparent"></div>
+                        </div>
+                        <div class="px-2 pb-2 flex items-start gap-3">
+                            <span class="text-gold-500 text-xl font-light leading-none mt-0.5">+</span>
+                            <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed" data-i18n="mission_card1">
+                                Биз сиздин бизнесиңизди ар бир чакырымда тактык жана камкордук менен алдыга жылдырабыз.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Card 2: Ribbed Dark Surface + Gold Truck Icon + Title + Description -->
+                    <div class="ribbed-surface rounded-3xl border border-white/[0.08] p-8 flex flex-col justify-between hover:border-gold-500/40 transition">
+                        <div>
+                            <div class="w-12 h-12 rounded-2xl bg-gold-500/15 border border-gold-500/30 flex items-center justify-center text-gold-500 mb-6">
+                                <i data-lucide="truck" class="w-6 h-6"></i>
+                            </div>
+                            <h3 class="text-xl sm:text-2xl font-bold text-white leading-snug" data-i18n="mission_card2_title">
+                                Сизди алдыда кармаган логистика
+                            </h3>
+                            <p class="text-xs sm:text-sm text-zinc-400 mt-3 leading-relaxed" data-i18n="mission_card2_desc">
+                                Биз ылдамдык, коопсуздук жана кардарлардын канааттануусу үчүн курулган комплексдүү жүк ташуу чечимдерин сунуштайбыз.
+                            </p>
+                        </div>
+                        <div class="pt-6 mt-6 border-t border-white/[0.07]">
+                            <button onclick="goToCalculator()" class="text-xs font-bold text-gold-500 hover:text-gold-400 underline underline-offset-4 transition" data-i18n="mission_card2_link">
+                                Жеткирүүгө даяр
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Card 3: Logistics Warehouse / Loading Dock Photo + Explore Button -->
+                    <div class="rounded-3xl bg-obsidian-800 border border-white/[0.08] overflow-hidden relative min-h-[320px] flex flex-col justify-end p-6 group hover:border-gold-500/40 transition">
+                        <img src="https://images.unsplash.com/photo-1553413077-190dd305871c?auto=format&fit=crop&w=900&q=80"
+                             onerror="this.src='https://placehold.co/600x400/141417/E5A93B?text=WAREHOUSE'"
+                             alt="Logistics Terminal"
+                             class="absolute inset-0 w-full h-full object-cover opacity-70 group-hover:scale-105 transition duration-500">
+                        <div class="absolute inset-0 bg-gradient-to-t from-obsidian-950 via-obsidian-950/40 to-transparent"></div>
+                        
+                        <div class="relative z-10">
+                            <button onclick="goToCalculator()" class="w-full py-3 px-5 rounded-xl glass-dark hover:bg-gold-500 hover:text-obsidian-950 text-white text-xs sm:text-sm font-bold flex items-center justify-between transition">
+                                <span data-i18n="mission_card3_btn">Кызматтарды көрүү</span>
+                                <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: WHITE CONTRAST SECTION — "ЛОГИСТИКАЛЫК СТРАТЕГИЯ ЖАНА ЖҮК ЧЕЧИМДЕРИ" (MATCHING BOTTOM OF REFERENCE) -->
+        <section class="py-20 lg:py-24 bg-[#F7F7F9] text-obsidian-900">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                
+                <!-- Top Split Header matching Reference -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start mb-14">
+                    <div class="lg:col-span-6 space-y-5">
+                        <h2 class="text-3xl sm:text-4xl lg:text-[42px] font-extrabold tracking-tight leading-[1.12] text-obsidian-950" data-i18n="strategy_title">
+                            Логистикалык стратегия жана жүк чечимдери.
+                        </h2>
+                        <button onclick="goToCalculator()" class="inline-flex items-center gap-2.5 bg-obsidian-950 hover:bg-obsidian-800 text-white text-xs font-bold px-5 py-3 rounded-full transition">
+                            <span data-i18n="strategy_cta">Заказ берүү</span>
+                            <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-gold-500"></i>
+                        </button>
+                    </div>
+                    <div class="lg:col-span-6 lg:pl-12 space-y-3 pt-1">
+                        <p class="text-sm sm:text-base font-semibold text-obsidian-900 leading-relaxed" data-i18n="strategy_p1">
+                            Акылдуу логистика жана ишенимдүү ташуулар аркылуу реалдуу натыйжаларды көрсөтөбүз.
+                        </p>
+                        <p class="text-xs sm:text-sm text-zinc-600 leading-relaxed" data-i18n="strategy_p2">
+                            Биз маршруттарды оптималдаштырабыз, өз убагында жеткирүүнү камсыздайбыз жана СНГ өлкөлөрү боюнча узак мөөнөттүү өнөктөштүктү курабыз.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 4 Dark Vertical Cards inside the Clean White Section (Exact Match to Reference Bottom) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                    
+                    <!-- Card 1: Стратегия -->
+                    <div class="rounded-3xl bg-obsidian-900 text-white p-6 flex flex-col justify-between min-h-[290px] relative overflow-hidden group hover:-translate-y-1 transition duration-300 shadow-xl">
+                        <div class="relative z-10">
+                            <span class="inline-block px-3 py-1 rounded-full bg-gold-500 text-obsidian-950 text-[11px] font-extrabold" data-i18n="card4_1_pill">
+                                Стратегия
+                            </span>
+                            <div class="text-gold-500 text-lg font-light mt-6 mb-3">+</div>
+                            <h3 class="text-base sm:text-lg font-bold leading-snug" data-i18n="card4_1_title">
+                                Натыйжалуулукту арттырган жеке логистикалык чечимдер
+                            </h3>
+                        </div>
+                        <p class="relative z-10 text-xs text-zinc-400 leading-relaxed mt-4" data-i18n="card4_1_desc">
+                            Чыгымдарды азайтуучу жана жеткирүү ылдамдыгын жогорулатуучу жеке логистикалык пландарды түзөбүз.
+                        </p>
+                    </div>
+
+                    <!-- Card 2: Ылдамдык -->
+                    <div class="rounded-3xl bg-obsidian-900 text-white p-6 flex flex-col justify-between min-h-[290px] relative overflow-hidden group hover:-translate-y-1 transition duration-300 shadow-xl">
+                        <img src="https://images.unsplash.com/photo-1519003722824-194d4455a60c?auto=format&fit=crop&w=600&q=75"
+                             alt="" class="absolute inset-0 w-full h-full object-cover opacity-20 group-hover:scale-105 transition duration-500">
+                        <div class="absolute inset-0 bg-gradient-to-t from-obsidian-950 via-obsidian-900/80 to-obsidian-900/60"></div>
+                        <div class="relative z-10">
+                            <span class="inline-block px-3 py-1 rounded-full bg-gold-500 text-obsidian-950 text-[11px] font-extrabold" data-i18n="card4_2_pill">
+                                Ылдамдык
+                            </span>
+                            <div class="text-gold-500 text-lg font-light mt-6 mb-3">+</div>
+                            <h3 class="text-base sm:text-lg font-bold leading-snug" data-i18n="card4_2_title">
+                                Акылдуу маршруттар, тез жеткирүү
+                            </h3>
+                        </div>
+                        <p class="relative z-10 text-xs text-zinc-300 leading-relaxed mt-4" data-i18n="card4_2_desc">
+                            СНГ жолдорунда убакытты жана күйүүчү майды үнөмдөө үчүн алдыңкы маршруттук пландоо.
+                        </p>
+                    </div>
+
+                    <!-- Card 3: Ишеним -->
+                    <div class="rounded-3xl bg-obsidian-900 text-white p-6 flex flex-col justify-between min-h-[290px] relative overflow-hidden group hover:-translate-y-1 transition duration-300 shadow-xl">
+                        <img src="https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?auto=format&fit=crop&w=600&q=75"
+                             alt="" class="absolute inset-0 w-full h-full object-cover opacity-20 group-hover:scale-105 transition duration-500">
+                        <div class="absolute inset-0 bg-gradient-to-t from-obsidian-950 via-obsidian-900/80 to-obsidian-900/60"></div>
+                        <div class="relative z-10">
+                            <span class="inline-block px-3 py-1 rounded-full bg-gold-500 text-obsidian-950 text-[11px] font-extrabold" data-i18n="card4_3_pill">
+                                Ишеним
+                            </span>
+                            <div class="text-gold-500 text-lg font-light mt-6 mb-3">+</div>
+                            <h3 class="text-base sm:text-lg font-bold leading-snug" data-i18n="card4_3_title">
+                                Ар дайым өз убагында жеткирилген ишенимдүү жүк
+                            </h3>
+                        </div>
+                        <p class="relative z-10 text-xs text-zinc-300 leading-relaxed mt-4" data-i18n="card4_3_desc">
+                            Жүгүңүз коопсуз жана так график боюнча көздөгөн жерине жетишине кепилдик беребиз.
+                        </p>
+                    </div>
+
+                    <!-- Card 4: Өнөктөштүк -->
+                    <div class="rounded-3xl bg-obsidian-900 text-white p-6 flex flex-col justify-between min-h-[290px] relative overflow-hidden group hover:-translate-y-1 transition duration-300 shadow-xl">
+                        <img src="https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=600&q=75"
+                             alt="" class="absolute inset-0 w-full h-full object-cover opacity-20 group-hover:scale-105 transition duration-500">
+                        <div class="absolute inset-0 bg-gradient-to-t from-obsidian-950 via-obsidian-900/80 to-obsidian-900/60"></div>
+                        <div class="relative z-10">
+                            <span class="inline-block px-3 py-1 rounded-full bg-gold-500 text-obsidian-950 text-[11px] font-extrabold" data-i18n="card4_4_pill">
+                                Өнөктөштүк
+                            </span>
+                            <div class="text-gold-500 text-lg font-light mt-6 mb-3">+</div>
+                            <h3 class="text-base sm:text-lg font-bold leading-snug" data-i18n="card4_4_title">
+                                Ишенимге негизделген узак мөөнөттүү кызматташтык
+                            </h3>
+                        </div>
+                        <p class="relative z-10 text-xs text-zinc-300 leading-relaxed mt-4" data-i18n="card4_4_desc">
+                            Туруктуу колдоо жана ишенимдүү тейлөө аркылуу кардарларыбыз менен бирге өсөбүз.
+                        </p>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ==================== VIEW 2: ORDERS DASHBOARD ("ЗАКАЗДАР") ==================== -->
+    <div id="view-orders" class="view-section hidden py-14 lg:py-20 bg-obsidian-900 flex-grow">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-widest text-gold-500" data-i18n="orders_eyebrow">SAYPI KARGO TRACKING</span>
+                    <h2 class="text-2xl sm:text-4xl font-extrabold text-white mt-1" data-i18n="orders_heading">Заказдар тизмеси</h2>
+                </div>
+                <div class="flex flex-wrap items-center gap-3">
+                    <!-- Search by Order ID or Phone -->
+                    <div class="relative">
+                        <i data-lucide="search" class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="order-search" oninput="renderOrdersList()" class="bg-obsidian-800 border border-white/15 focus:border-gold-500 rounded-xl pl-10 pr-4 py-2.5 text-xs sm:text-sm text-white placeholder-zinc-500 outline-none w-60 sm:w-64" placeholder="ID же телефон боюнча издөө...">
+                    </div>
+                    <button onclick="goToCalculator()" class="px-4 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-obsidian-950 font-extrabold text-xs sm:text-sm flex items-center gap-2 transition">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        <span data-i18n="orders_new_btn">Жаңы заказ</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Orders List Container -->
+            <div id="orders-container" class="space-y-4">
+                <!-- Populated dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== VIEW 3: HELP & FAQ ("ЖАРДАМ БЕРҮҮ") ==================== -->
+    <div id="view-help" class="view-section hidden py-14 lg:py-20 bg-obsidian-900 flex-grow">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <span class="px-3 py-1 rounded-full bg-gold-500/15 text-gold-500 text-xs font-extrabold uppercase tracking-wider" data-i18n="help_badge">24/7 Колдоо кызматы</span>
+                <h2 class="text-2xl sm:text-4xl font-extrabold text-white mt-3" data-i18n="help_heading">Жардам берүү жана суроо-жооптор</h2>
+                <p class="text-sm text-zinc-400 mt-2" data-i18n="help_subheading">СНГ боюнча жүк ташуу, бажы документтери жана төлөм эрежелери тууралуу толук маалымат.</p>
+            </div>
+
+            <!-- Interactive FAQ Accordion -->
+            <div class="space-y-3.5 mb-12">
+                <!-- FAQ 1 -->
+                <div class="rounded-2xl bg-obsidian-800 border border-white/[0.08] overflow-hidden">
+                    <button onclick="toggleAccordion(1)" class="w-full px-6 py-4 text-left flex items-center justify-between font-bold text-sm sm:text-base text-white hover:text-gold-500 transition">
+                        <span data-i18n="faq_q1">СНГ өлкөлөрүнө жүк жөнөтүү үчүн кандай документтер талап кылынат?</span>
+                        <i data-lucide="chevron-down" id="acc-icon-1" class="w-5 h-5 text-gold-500 transition-transform"></i>
+                    </button>
+                    <div id="acc-body-1" class="hidden px-6 pb-5 text-xs sm:text-sm text-zinc-400 border-t border-white/[0.06] pt-3.5 leading-relaxed" data-i18n="faq_a1">
+                        Жеке буюмдар үчүн жөнөтүүчүнүн паспортунун көчүрмөсү жана жүктүн тизмеси (опись) жетиштүү. Коммерциялык товарлар үчүн товардык-транспорттук накладной (ТТН), эсеп-фактура жана шайкештик сертификаттары керектелет. Биздин логисттер бажы документтерин даярдоого толук жардам беришет.
+                    </div>
+                </div>
+
+                <!-- FAQ 2 -->
+                <div class="rounded-2xl bg-obsidian-800 border border-white/[0.08] overflow-hidden">
+                    <button onclick="toggleAccordion(2)" class="w-full px-6 py-4 text-left flex items-center justify-between font-bold text-sm sm:text-base text-white hover:text-gold-500 transition">
+                        <span data-i18n="faq_q2">Кайсы шаарларга жана айылдарга жеткиресиздер?</span>
+                        <i data-lucide="chevron-down" id="acc-icon-2" class="w-5 h-5 text-gold-500 transition-transform"></i>
+                    </button>
+                    <div id="acc-body-2" class="hidden px-6 pb-5 text-xs sm:text-sm text-zinc-400 border-t border-white/[0.06] pt-3.5 leading-relaxed" data-i18n="faq_a2">
+                        SAYPI KARGO Кыргызстандын бардык аймактарынан (Ноокат, Ош, Бишкек, Жалал-Абад, Баткен, Каракол, Талас, Нарын) Россия, Казакстан, Өзбекстан, Тажикстан, Беларусь, Армения жана Азербайжандын бардык шаарларына жана алыскы айылдарына чейин жеткирет.
+                    </div>
+                </div>
+
+                <!-- FAQ 3 -->
+                <div class="rounded-2xl bg-obsidian-800 border border-white/[0.08] overflow-hidden">
+                    <button onclick="toggleAccordion(3)" class="w-full px-6 py-4 text-left flex items-center justify-between font-bold text-sm sm:text-base text-white hover:text-gold-500 transition">
+                        <span data-i18n="faq_q3">Төлөм кандай жолдор менен жүргүзүлөт жана жүк камсыздандырылабы?</span>
+                        <i data-lucide="chevron-down" id="acc-icon-3" class="w-5 h-5 text-gold-500 transition-transform"></i>
+                    </button>
+                    <div id="acc-body-3" class="hidden px-6 pb-5 text-xs sm:text-sm text-zinc-400 border-t border-white/[0.06] pt-3.5 leading-relaxed" data-i18n="faq_a3">
+                        Төлөмдү накталай түрдө жүктү тапшырганда же кабыл алганда, ошондой эле банктык которуулар (MBank, О!Деньги, Сбербанк, Тинькофф, Kaspi) аркылуу жүргүзө аласыз. Ар бир жүк расмий келишим менен камсыздандырылат.
+                    </div>
+                </div>
+
+                <!-- FAQ 4 -->
+                <div class="rounded-2xl bg-obsidian-800 border border-white/[0.08] overflow-hidden">
+                    <button onclick="toggleAccordion(4)" class="w-full px-6 py-4 text-left flex items-center justify-between font-bold text-sm sm:text-base text-white hover:text-gold-500 transition">
+                        <span data-i18n="faq_q4">Кандай унаа түрүн тандоо керек?</span>
+                        <i data-lucide="chevron-down" id="acc-icon-4" class="w-5 h-5 text-gold-500 transition-transform"></i>
+                    </button>
+                    <div id="acc-body-4" class="hidden px-6 pb-5 text-xs sm:text-sm text-zinc-400 border-t border-white/[0.06] pt-3.5 leading-relaxed" data-i18n="faq_a4">
+                        1 тоннага чейинки чакан жүктөр үчүн Компактный фургон, 1.5–5 тоннага чейин үй буюмдары үчүн Грузовик (Газель), 3–10 тоннага чейинки товарлар үчүн Фургон, ал эми 20 тоннага чейинки ири партиялар үчүн Еврофура эң ылайыктуу.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Direct Contact Support Card -->
+            <div class="ribbed-surface rounded-3xl border border-gold-500/30 p-8 flex flex-col md:flex-row items-center justify-between gap-6">
+                <div>
+                    <h3 class="text-xl font-extrabold text-white" data-i18n="support_box_title">Түз байланыш жана кеңеш алуу</h3>
+                    <p class="text-xs sm:text-sm text-zinc-400 mt-1" data-i18n="support_box_desc">Биздин диспетчерлер сизге 24/7 жооп берүүгө даяр.</p>
+                </div>
+                <div class="flex flex-wrap gap-3">
+                    <a href="tel:+996552151029" class="px-5 py-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-obsidian-950 font-extrabold text-xs sm:text-sm flex items-center gap-2 transition">
+                        <i data-lucide="phone-call" class="w-4 h-4"></i>
+                        <span>+996 552 151 029</span>
+                    </a>
+                    <a href="mailto:69workaut8@gmail.com" class="px-5 py-3 rounded-xl bg-obsidian-950 border border-white/15 hover:border-gold-500 text-white font-semibold text-xs sm:text-sm flex items-center gap-2 transition">
+                        <i data-lucide="mail" class="w-4 h-4 text-gold-500"></i>
+                        <span>69workaut8@gmail.com</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== FOOTER (DARK OBSIDIAN WITH EXACT CONTACT DETAILS) ==================== -->
+    <footer class="bg-obsidian-950 border-t border-white/[0.08] text-zinc-400 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-10">
+                
+                <!-- Brand Column -->
+                <div class="md:col-span-5 space-y-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-obsidian-800 border border-white/10 flex items-center justify-center">
+                            <svg class="w-5 h-5" viewBox="0 0 32 32" fill="none">
+                                <path d="M5 7H27L23 12H9L5 7Z" fill="#E5A93B"/>
+                                <path d="M9 15H24L20.5 19.5H12.5L9 15Z" fill="#FFFFFF"/>
+                                <path d="M13 22.5H20L16.5 27L13 22.5Z" fill="#E5A93B"/>
+                            </svg>
+                        </div>
+                        <span class="text-lg font-extrabold tracking-wider text-white">SAYPI <span class="text-gold-500">KARGO</span></span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-zinc-400 max-w-sm leading-relaxed" data-i18n="footer_desc">
+                        СНГ өлкөлөрүнүн бардык шаарларына жана айылдарына жүктөрдү коопсуз, өз убагында жана ишенимдүү жеткирүү кызматы.
+                    </p>
+                </div>
+
+                <!-- Navigation Column -->
+                <div class="md:col-span-3 space-y-3">
+                    <h4 class="text-xs font-extrabold uppercase tracking-wider text-white" data-i18n="footer_nav">Бөлүмдөр</h4>
+                    <ul class="space-y-2.5 text-xs sm:text-sm">
+                        <li><button onclick="switchView('home')" class="hover:text-gold-500 transition" data-i18n="nav_home">Башкы бет</button></li>
+                        <li><button onclick="switchView('orders')" class="hover:text-gold-500 transition" data-i18n="nav_orders">Заказдар</button></li>
+                        <li><button onclick="switchView('help')" class="hover:text-gold-500 transition" data-i18n="nav_help">Жардам берүү</button></li>
+                    </ul>
+                </div>
+
+                <!-- Contact Details Column (Exact Required Details) -->
+                <div class="md:col-span-4 space-y-3">
+                    <h4 class="text-xs font-extrabold uppercase tracking-wider text-white" data-i18n="footer_contacts">Байланыш дарегибиз</h4>
+                    <ul class="space-y-3 text-xs sm:text-sm">
+                        <li class="flex items-start gap-3">
+                            <i data-lucide="map-pin" class="w-4 h-4 text-gold-500 shrink-0 mt-0.5"></i>
+                            <span class="text-zinc-300" data-i18n="footer_address">Ноокат району, Ынтымак айылы, Шамшидин көчөсү 4</span>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <i data-lucide="phone" class="w-4 h-4 text-gold-500 shrink-0"></i>
+                            <a href="tel:+996552151029" class="text-white font-bold hover:text-gold-500 transition">+996 552 151 029</a>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <i data-lucide="mail" class="w-4 h-4 text-gold-500 shrink-0"></i>
+                            <a href="mailto:69workaut8@gmail.com" class="text-zinc-300 hover:text-gold-500 transition">69workaut8@gmail.com</a>
+                        </li>
+                    </ul>
+                </div>
+
+            </div>
+
+            <div class="border-t border-white/[0.07] mt-10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500">
+                <p>© 2026 SAYPI KARGO. <span data-i18n="footer_rights">Бардык укуктар корголгон.</span></p>
+                <p data-i18n="footer_hours">Иш графиги: 24/7 • СНГ боюнча жүк ташуу</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== ORDER CONFIRMATION MODAL ==================== -->
+    <div id="confirmation-modal" class="fixed inset-0 z-50 hidden bg-obsidian-950/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-obsidian-800 border border-gold-500/40 rounded-3xl max-w-md w-full p-7 sm:p-8 text-center shadow-2xl">
+            <div class="w-16 h-16 rounded-2xl bg-gold-500/15 border border-gold-500/40 text-gold-500 flex items-center justify-center mx-auto mb-5">
+                <i data-lucide="check-circle-2" class="w-9 h-9"></i>
+            </div>
+            <h3 class="text-2xl font-extrabold text-white" data-i18n="modal_heading">Заказ тастыкталды!</h3>
+            <p class="text-xs sm:text-sm text-zinc-400 mt-2 leading-relaxed" data-i18n="modal_text">
+                Сиздин заказыңыз ийгиликтүү кабыл алынды. Диспетчер жакын арада сиз көрсөткөн телефон номерге байланышат.
+            </p>
+            <div class="bg-obsidian-950 rounded-2xl border border-white/[0.08] p-4 my-5 text-left space-y-2 text-xs sm:text-sm">
+                <div class="flex justify-between">
+                    <span class="text-zinc-500" data-i18n="modal_code">Трек-код:</span>
+                    <span id="modal-track-id" class="font-extrabold text-gold-500">SK-2026-0000</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-zinc-500" data-i18n="modal_route">Багыт:</span>
+                    <span id="modal-route-val" class="font-semibold text-white">—</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-zinc-500" data-i18n="modal_price">Жеткирүү баасы:</span>
+                    <span id="modal-price-val" class="font-bold text-gold-500">—</span>
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <button onclick="viewConfirmedOrder()" class="py-3 px-4 rounded-xl bg-gold-500 hover:bg-gold-400 text-obsidian-950 font-extrabold text-xs sm:text-sm transition" data-i18n="modal_go_orders">
+                    Заказдарды көрүү
+                </button>
+                <button onclick="closeConfirmModal()" class="py-3 px-4 rounded-xl bg-obsidian-900 border border-white/15 hover:border-white/30 text-white font-bold text-xs sm:text-sm transition" data-i18n="modal_close">
+                    Жабуу
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== APPLICATION LOGIC ==================== -->
+    <script src="script.js" defer></script>
+</body>
+</html>
